@@ -70,6 +70,7 @@ export default function App() {
 
   const [activeTab, setActiveTab] = useState<'simulation' | 'education'>('simulation');
   const [cameraMode, setCameraMode] = useState<'isometric' | 'chase' | 'overhead'>('isometric');
+  const [showControls, setShowControls] = useState(false);
 
   // Load and mount Simulation on mount
   useEffect(() => {
@@ -182,10 +183,29 @@ export default function App() {
 
       {/* Main Dual Column Layout */}
       {activeTab === 'simulation' ? (
-        <div id="layout-grid" className="flex-1 grid grid-cols-1 xl:grid-cols-12 overflow-hidden bg-[#0a0a0b]">
+        <div id="layout-grid" className="flex-1 flex flex-col xl:grid xl:grid-cols-12 overflow-hidden bg-[#0a0a0b] relative">
           
+          {/* Mobile Toggle Button for Controls */}
+          <button 
+            onClick={() => setShowControls(!showControls)}
+            className="xl:hidden fixed bottom-6 right-6 z-[60] p-4 bg-[#4cc9f0] text-[#0a0a0b] rounded-full shadow-2xl flex items-center justify-center transition active:scale-90"
+          >
+            {showControls ? <Activity className="w-6 h-6" /> : <Gauge className="w-6 h-6" />}
+          </button>
+
           {/* Left Panel: Real-time Dashboards, Controls, Metrics */}
-          <aside className="xl:col-span-4 border-r border-[#1f1f21] bg-[#111113]/80 p-4 sm:p-5 flex flex-col gap-6 overflow-y-auto max-h-[calc(100vh-65px)]">
+          <aside className={`
+            xl:col-span-4 border-r border-[#1f1f21] bg-[#111113]/95 xl:bg-[#111113]/80 p-4 sm:p-5 flex flex-col gap-6 overflow-y-auto 
+            fixed inset-0 z-50 transition-transform duration-300 xl:relative xl:translate-x-0 xl:z-auto xl:max-h-[calc(100vh-65px)]
+            ${showControls ? 'translate-x-0' : '-translate-x-full xl:translate-x-0'}
+          `}>
+            {/* Mobile Header for Panel */}
+            <div className="flex xl:hidden items-center justify-between border-b border-[#222] pb-4 mb-2">
+              <span className="text-white font-mono uppercase tracking-widest text-sm">{t.tabSimulation}</span>
+              <button onClick={() => setShowControls(false)} className="p-2 text-slate-400">
+                <RefreshCw className="w-5 h-5 rotate-45" />
+              </button>
+            </div>
             
             {/* Live Traffic Flow Status Indicator */}
             <div className="bg-[#18181a]/90 rounded border border-[#2c2c2e]/80 p-4">
@@ -442,10 +462,10 @@ export default function App() {
           </aside>
 
           {/* Right Column: 3D Render Canvas */}
-          <main className="xl:col-span-8 relative flex flex-col h-[65vh] xl:h-[calc(100vh-65px)] overflow-hidden">
+          <main className="xl:col-span-8 relative flex flex-col flex-1 h-full overflow-hidden">
             
             {/* Real-time Overlay with Actions */}
-            <div className="absolute top-4 left-4 z-40 bg-[#121214]/90 border border-[#222] backdrop-blur rounded p-3.5 flex flex-col gap-3.5 max-w-[calc(100%-32px)] sm:max-w-xs shadow-2xl">
+            <div className="absolute top-4 left-4 z-40 bg-[#121214]/90 border border-[#222] backdrop-blur rounded p-2.5 sm:p-3.5 flex flex-col gap-2.5 sm:gap-3.5 max-w-[calc(100%-32px)] sm:max-w-xs shadow-2xl">
               
               {/* Camera selection widgets */}
               <div className="flex flex-col gap-2">
@@ -457,8 +477,12 @@ export default function App() {
                   {(['isometric', 'chase', 'overhead'] as const).map((mode) => (
                     <button
                       key={mode}
-                      onClick={() => handleCameraChange(mode)}
-                      className={`text-[9px] py-1 px-1.5 rounded transition font-bold font-mono uppercase tracking-wider ${
+                      onClick={() => {
+                        handleCameraChange(mode);
+                        // On mobile, maybe we want to close controls if they switch camera? 
+                        // But these aren't the controls, these are overlays.
+                      }}
+                      className={`text-[9px] py-1.5 px-1 rounded transition font-bold font-mono uppercase tracking-wider ${
                         cameraMode === mode 
                           ? 'bg-[#2a2a2c] text-[#4cc9f0]' 
                           : 'text-slate-500 hover:text-slate-300'
@@ -474,30 +498,30 @@ export default function App() {
 
               {/* Dynamic Chase helper overlay */}
               {cameraMode === 'chase' && (
-                <div className="border-t border-[#222] pt-2 text-[9.5px] font-mono text-slate-400">
+                <div className="border-t border-[#222] pt-2 text-[9.5px] font-mono text-slate-400 hidden sm:block">
                   <p>{t.chaseHint}</p>
                 </div>
               )}
             </div>
 
             {/* instructions guidelines helper */}
-            <div className="absolute bottom-4 left-4 z-40 bg-[#121214]/90 border border-[#222] backdrop-blur rounded p-4.5 max-w-[calc(100%-32px)] sm:max-w-md text-[10.5px] text-slate-400 font-sans shadow-2xl leading-relaxed">
-              <span className="text-[#4cc9f0] font-bold font-mono tracking-wider flex items-center gap-1.5 mb-2 text-xs uppercase">
+            <div className="absolute bottom-4 left-4 z-40 bg-[#121214]/90 border border-[#222] backdrop-blur rounded p-3 sm:p-4.5 max-w-[calc(100%-80px)] sm:max-w-md text-[9px] sm:text-[10.5px] text-slate-400 font-sans shadow-2xl leading-relaxed">
+              <span className="text-[#4cc9f0] font-bold font-mono tracking-wider flex items-center gap-1.5 mb-1 sm:mb-2 text-[10px] sm:text-xs uppercase">
                 <Info className="w-3.5 h-3.5 text-[#4cc9f0]" />
                 {t.observationalRoadmap}
               </span>
-              <ul className="space-y-1.5 list-disc pl-3 text-slate-400 text-[10.5px]">
-                <li><strong className="text-white">{t.rotateTip}</strong>: {t.rotateTipDesc}</li>
-                <li><strong className="text-white">{t.spectralTip}</strong>: <span className="text-[#10b981]">{t.colorGreen}</span>{t.spectralTipDesc} <span className="text-yellow-400">Yellow/Orange</span>, <span className="text-[#f72585]">Magenta/Red</span>.</li>
-                <li><strong className="text-white">{t.retrograde}</strong>: {t.retrogradeDesc}</li>
+              <ul className="space-y-1 list-disc pl-3 text-slate-400">
+                <li><strong className="text-white">{t.rotateTip}</strong></li>
+                <li className="hidden sm:list-item"><strong className="text-white">{t.spectralTip}</strong>: <span className="text-[#10b981]">{t.colorGreen}</span>{t.spectralTipDesc}</li>
+                <li><strong className="text-white">{t.retrograde}</strong></li>
               </ul>
             </div>
 
             {/* The 3D Canvas Hook */}
-            <div ref={containerRef} className="w-full flex-1 relative bg-[#0a0a0b]" style={{ background: 'radial-gradient(circle at 50% 50%, #1a1a1c 0%, #0a0a0b 100%)' }}>
+            <div ref={containerRef} className="w-full h-full relative bg-[#0a0a0b]" style={{ background: 'radial-gradient(circle at 50% 50%, #1a1a1c 0%, #0a0a0b 100%)' }}>
               {/* Loader placeholder while Three finishes initializing */}
               <div className="absolute inset-0 flex items-center justify-center bg-slate-950/15 pointer-events-none z-10">
-                <span className="text-xs font-mono text-slate-500 animate-pulse">{t.loading}</span>
+                <span className="text-[10px] font-mono text-slate-500 animate-pulse text-center px-6">{t.loading}</span>
               </div>
             </div>
 

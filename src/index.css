@@ -8,3 +8,39 @@
 .katex-display-override .katex {
   font-size: 1.15em;
 }
+
+/* Mobile-specific adjustments */
+@media (max-width: 1279px) {
+  #app-root {
+    height: 100vh;
+    height: 100svh; /* Use SVH for mobile Safari/Chrome toolbars */
+    overflow: hidden;
+  }
+}
+
+/* Ensure sliders are touch-friendly */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: #4cc9f0;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 0 10px rgba(76, 201, 240, 0.4);
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: #4cc9f0;
+  border-radius: 50%;
+  cursor: pointer;
+  border: none;
+  box-shadow: 0 0 10px rgba(76, 201, 240, 0.4);
+}
