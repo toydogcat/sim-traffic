@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+/* KaTeX 深色主題覆寫：讓公式顏色配合 #4cc9f0 青色調 */
+.katex-display-override .katex,
+.katex-display-override .katex * {
+  color: #4cc9f0 !important;
+}
+.katex-display-override .katex {
+  font-size: 1.15em;
+}

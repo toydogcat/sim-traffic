@@ -4,6 +4,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { KaTeXBlock } from './KaTeXBlock';
 import { translations } from './i18n';
 import type { Lang } from './i18n';
 import { Simulation } from './Simulation';
@@ -523,14 +524,20 @@ export default function App() {
             <p className="text-xs sm:text-sm text-slate-400">
               {t.equationIntro}<strong className="text-slate-200">{t.equationIDM}</strong>{t.equationEnd}
             </p>
-            <div className="p-4 bg-black/65 rounded flex justify-center text-center font-mono my-2 text-sm sm:text-base border border-[#222] text-[#4cc9f0]">
-              {"$$a = a_{max} \\left[ 1 - \\left(\\frac{v}{v_0}\\right)^4 - \\left(\\frac{s^*(v, \\Delta v)}{s}\\right)^2 \\right]$$"}
+            <div className="p-4 bg-black/65 rounded flex justify-center my-2 border border-[#222] text-[#4cc9f0] overflow-x-auto">
+              <KaTeXBlock
+                math="a = a_{\max} \left[ 1 - \left(\frac{v}{v_0}\right)^4 - \left(\frac{s^*(v,\,\Delta v)}{s}\right)^2 \right]"
+                className="katex-display-override"
+              />
             </div>
             <p className="text-xs sm:text-sm text-slate-400">
               {t.sStarDesc}
             </p>
-            <div className="p-4 bg-black/65 rounded flex justify-center text-center font-mono my-2 text-sm sm:text-base border border-[#222] text-[#4cc9f0]">
-              {"$$s^* = s_0 + v T + \\frac{v \\Delta v}{2\\sqrt{a_{max}b}}$$"}
+            <div className="p-4 bg-black/65 rounded flex justify-center my-2 border border-[#222] text-[#4cc9f0] overflow-x-auto">
+              <KaTeXBlock
+                math="s^* = s_0 + v\,T + \frac{v\,\Delta v}{2\sqrt{a_{\max}\,b}}"
+                className="katex-display-override"
+              />
             </div>
           </section>
 
