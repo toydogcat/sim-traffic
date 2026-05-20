@@ -4,7 +4,7 @@
  */
 
 import * as THREE from 'three';
-import { SimConfig } from './types';
+import type { SimConfig } from './types';
 
 export class Vehicle {
   public id: number;

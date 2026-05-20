@@ -4,8 +4,10 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { translations } from './i18n';
+import type { Lang } from './i18n';
 import { Simulation } from './Simulation';
-import { SimConfig, SimStats } from './types';
+import type { SimConfig, SimStats } from './types';
 import { 
   Car, 
   Activity, 
@@ -13,8 +15,6 @@ import {
   Zap, 
   RefreshCw, 
   Eye, 
-  Compass, 
-  ShieldCheck, 
   ShieldAlert, 
   Info, 
   Sparkles,
@@ -34,42 +34,18 @@ const DEFAULT_CONFIG: SimConfig = {
   autoPerturbation: false,
 };
 
-const PRESETS = {
+const PRESET_CONFIGS = {
   aggressive: {
-    name: '🔴 Aggressive Commuter',
-    description: 'Drivers follow too closely and brake violently, creating heavy, persistent ghost jams.',
-    config: {
-      vehicleCount: 38,
-      targetSpeed: 30,
-      safeTimeHeadway: 0.7,
-      maxAcceleration: 2.6,
-      comfortableBraking: 2.8,
-      minimumGap: 1.8,
-    }
+    vehicleCount: 38, targetSpeed: 30, safeTimeHeadway: 0.7,
+    maxAcceleration: 2.6, comfortableBraking: 2.8, minimumGap: 1.8,
   },
   standard: {
-    name: '🟡 Standard Driving',
-    description: 'Average driver reactions. Flow is vulnerable to sudden braking shockwaves.',
-    config: {
-      vehicleCount: 32,
-      targetSpeed: 24,
-      safeTimeHeadway: 1.4,
-      maxAcceleration: 1.8,
-      comfortableBraking: 2.0,
-      minimumGap: 3.0,
-    }
+    vehicleCount: 32, targetSpeed: 24, safeTimeHeadway: 1.4,
+    maxAcceleration: 1.8, comfortableBraking: 2.0, minimumGap: 3.0,
   },
   autonomous: {
-    name: '🟢 Smart AV / Stable Flow',
-    description: 'Autonomous agents maintain spacious reactions, absorbing shockwaves and smoothing traffic.',
-    config: {
-      vehicleCount: 32,
-      targetSpeed: 20,
-      safeTimeHeadway: 2.2,
-      maxAcceleration: 1.2,
-      comfortableBraking: 1.5,
-      minimumGap: 4.5,
-    }
+    vehicleCount: 32, targetSpeed: 20, safeTimeHeadway: 2.2,
+    maxAcceleration: 1.2, comfortableBraking: 1.5, minimumGap: 4.5,
   }
 };
 
@@ -78,6 +54,8 @@ export default function App() {
   const simRef = useRef<Simulation | null>(null);
 
   // States
+  const [lang, setLang] = useState<Lang>('en');
+  const t = translations[lang];
   const [activePreset, setActivePreset] = useState<'aggressive' | 'standard' | 'autonomous'>('standard');
   const [config, setConfig] = useState<SimConfig>(DEFAULT_CONFIG);
   const [stats, setStats] = useState<SimStats>({
@@ -119,8 +97,7 @@ export default function App() {
 
   const handleSelectPreset = (presetKey: 'aggressive' | 'standard' | 'autonomous') => {
     setActivePreset(presetKey);
-    const preset = PRESETS[presetKey];
-    applyConfigUpdate(preset.config);
+    applyConfigUpdate(PRESET_CONFIGS[presetKey]);
   };
 
   const triggerPerturbation = () => {
@@ -158,16 +135,24 @@ export default function App() {
           </div>
           <div>
             <h1 className="text-base sm:text-lg font-light text-white tracking-widest uppercase">
-              PHANTOM TRAFFIC SIM
+              {t.appTitle}
             </h1>
             <p className="text-[10px] text-slate-500 uppercase tracking-[0.2em]">
-              Microscopic IDM v2.48 Engine
+              {t.appSubtitle}
             </p>
           </div>
         </div>
 
-        {/* Tab Selection */}
-        <div className="flex bg-[#111] border border-white/5 rounded p-1 text-xs">
+        <div className="flex items-center gap-2">
+          {/* Language Toggle */}
+          <button
+            onClick={() => setLang(lang === 'en' ? 'zh' : 'en')}
+            className="px-3 py-1.5 rounded border border-[#4cc9f0]/40 text-[#4cc9f0] font-mono text-xs uppercase tracking-wider hover:bg-[#4cc9f0]/10 transition"
+          >
+            {t.langToggle}
+          </button>
+          {/* Tab Selection */}
+          <div className="flex bg-[#111] border border-white/5 rounded p-1 text-xs">
           <button
             onClick={() => setActiveTab('simulation')}
             className={`px-3 py-1.5 rounded-sm font-mono uppercase tracking-wider transition flex items-center gap-1.5 ${
@@ -177,7 +162,7 @@ export default function App() {
             }`}
           >
             <Activity className="w-3.5 h-3.5 text-[#4cc9f0]" />
-            Simulation
+            {t.tabSimulation}
           </button>
           <button
             onClick={() => setActiveTab('education')}
@@ -188,8 +173,9 @@ export default function App() {
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            The Math
+            {t.tabMath}
           </button>
+          </div>
         </div>
       </header>
 
@@ -202,7 +188,7 @@ export default function App() {
             
             {/* Live Traffic Flow Status Indicator */}
             <div className="bg-[#18181a]/90 rounded border border-[#2c2c2e]/80 p-4">
-              <span className="text-[9px] font-mono tracking-[0.15em] text-slate-500 uppercase">Traffic Flow State</span>
+              <span className="text-[9px] font-mono tracking-[0.15em] text-slate-500 uppercase">{t.flowState}</span>
               <div className="mt-2.5 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <span className="relative flex h-2 w-2">
@@ -219,16 +205,16 @@ export default function App() {
                   </span>
                   <div>
                     <span className="text-base font-light tracking-wide text-white uppercase">
-                      {stats.trafficStatus === 'Free Flow' && 'Free Flowing'}
-                      {stats.trafficStatus === 'Slowing' && 'Slowing Density'}
-                      {stats.trafficStatus === 'Stop-And-Go' && 'Stop-and-Go Waves'}
-                      {stats.trafficStatus === 'Congested' && 'Gridlock Congestion'}
+                      {stats.trafficStatus === 'Free Flow' && t.freeFlowing}
+                      {stats.trafficStatus === 'Slowing' && t.slowingDensity}
+                      {stats.trafficStatus === 'Stop-And-Go' && t.stopAndGo}
+                      {stats.trafficStatus === 'Congested' && t.gridlock}
                     </span>
                     <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">
-                      {stats.trafficStatus === 'Free Flow' && 'Cars are travelling smoothly at target speed.'}
-                      {stats.trafficStatus === 'Slowing' && 'Mild densification is creating friction.'}
-                      {stats.trafficStatus === 'Stop-And-Go' && 'Emergent shockwaves are propagating backwards.'}
-                      {stats.trafficStatus === 'Congested' && 'Extreme density has fully choked vehicle flow.'}
+                      {stats.trafficStatus === 'Free Flow' && t.freeFlowDesc}
+                      {stats.trafficStatus === 'Slowing' && t.slowingDesc}
+                      {stats.trafficStatus === 'Stop-And-Go' && t.stopAndGoDesc}
+                      {stats.trafficStatus === 'Congested' && t.congestionDesc}
                     </p>
                   </div>
                 </div>
@@ -241,7 +227,7 @@ export default function App() {
               {/* Avg Speed */}
               <div className="bg-[#141416] border border-[#242426] rounded p-4 flex flex-col justify-between">
                 <div className="flex justify-between items-start text-slate-500">
-                  <span className="text-[9px] font-mono uppercase tracking-wider">Mean Velocity</span>
+                  <span className="text-[9px] font-mono uppercase tracking-wider">{t.meanVelocity}</span>
                   <Gauge className="w-3.5 h-3.5 text-[#4cc9f0]" />
                 </div>
                 <div className="mt-3">
@@ -260,7 +246,7 @@ export default function App() {
               {/* Jam Severity index */}
               <div className="bg-[#141416] border border-[#242426] rounded p-4 flex flex-col justify-between">
                 <div className="flex justify-between items-start text-slate-500">
-                  <span className="text-[9px] font-mono uppercase tracking-wider">Stopped Density</span>
+                  <span className="text-[9px] font-mono uppercase tracking-wider">{t.stoppedDensity}</span>
                   <ShieldAlert className="w-3.5 h-3.5 text-[#f72585] animate-pulse" />
                 </div>
                 <div className="mt-3">
@@ -278,29 +264,30 @@ export default function App() {
               {/* Speed Variance / Wave intensity */}
               <div className="bg-[#141416] border border-[#242426] rounded p-4 flex flex-col justify-between col-span-2">
                 <div className="flex justify-between items-center text-slate-500">
-                  <span className="text-[9px] font-mono uppercase tracking-wider">Wave Amplitude / Dev</span>
+                  <span className="text-[9px] font-mono uppercase tracking-wider">{t.waveAmplitude}</span>
                   <span className="text-[9px] bg-white/5 text-[#4cc9f0] font-mono border border-white/5 px-2 py-0.5 rounded-sm">
-                    {stats.speedStdDev > 4 && 'PROPAGATING_SHOCKWAVE'}
-                    {stats.speedStdDev <= 4 && stats.speedStdDev > 1 && 'FLOW_RIPPLE'}
-                    {stats.speedStdDev <= 1 && 'STABLE_FLOW'}
+                    {stats.speedStdDev > 4 && t.propagating}
+                    {stats.speedStdDev <= 4 && stats.speedStdDev > 1 && t.ripple}
+                    {stats.speedStdDev <= 1 && t.stable}
                   </span>
                 </div>
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-2xl font-mono tracking-tight text-white font-bold">{stats.speedStdDev}</span>
-                  <span className="text-[10px] text-slate-500 font-mono uppercase">m/s deviation</span>
+                  <span className="text-[10px] text-slate-500 font-mono uppercase">{t.deviation}</span>
                 </div>
                 <p className="text-[10px] text-slate-400 mt-2.5 leading-relaxed">
-                  Higher deviation values indicate distinct localized gridlocked waves running backwards.
+                  {t.deviationDesc}
                 </p>
               </div>
             </div>
 
             {/* Quick Presets Panel */}
             <div className="flex flex-col gap-2.5">
-              <span className="text-[9px] font-mono tracking-[0.2em] text-slate-500 uppercase">Behavior Presets</span>
+              <span className="text-[9px] font-mono tracking-[0.2em] text-slate-500 uppercase">{t.behaviorPresets}</span>
               <div className="grid grid-cols-1 gap-2.5">
-                {(Object.keys(PRESETS) as Array<keyof typeof PRESETS>).map((key) => {
-                  const preset = PRESETS[key];
+                {(['aggressive', 'standard', 'autonomous'] as const).map((key) => {
+                  const names = { aggressive: t.presetAggressive, standard: t.presetStandard, autonomous: t.presetAutonomous };
+                  const descs = { aggressive: t.presetAggressiveDesc, standard: t.presetStandardDesc, autonomous: t.presetAutonomousDesc };
                   const isActive = activePreset === key;
                   return (
                     <button
@@ -314,11 +301,11 @@ export default function App() {
                     >
                       <div className="flex items-center justify-between">
                         <span className={`font-mono text-xs uppercase ${isActive ? 'text-[#4cc9f0]' : 'text-white'}`}>
-                          {preset.name}
+                          {names[key]}
                         </span>
                         {isActive && <Sparkles className="w-3 h-3 text-[#4cc9f0] animate-spin" />}
                       </div>
-                      <p className="text-[10.5px] text-slate-400 font-sans leading-relaxed mt-1">{preset.description}</p>
+                      <p className="text-[10.5px] text-slate-400 font-sans leading-relaxed mt-1">{descs[key]}</p>
                     </button>
                   );
                 })}
@@ -327,7 +314,7 @@ export default function App() {
 
             {/* Interactions Action triggers */}
             <div className="flex flex-col gap-2.5">
-              <span className="text-[9px] font-mono tracking-[0.2em] text-slate-500 uppercase">Interventions</span>
+              <span className="text-[9px] font-mono tracking-[0.2em] text-slate-500 uppercase">{t.interventions}</span>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   onClick={toggleAutoPerturbation}
@@ -340,7 +327,7 @@ export default function App() {
                   <div className="flex items-center justify-center gap-1.5">
                     <Zap className={`w-3.5 h-3.5 ${config.autoPerturbation ? 'fill-[#f72585]' : ''}`} />
                   </div>
-                  <span>Auto Jam: {config.autoPerturbation ? 'ON' : 'OFF'}</span>
+                  <span>{t.autoJam}: {config.autoPerturbation ? 'ON' : 'OFF'}</span>
                 </button>
 
                 <button
@@ -350,17 +337,17 @@ export default function App() {
                   <div className="flex items-center justify-center gap-1.5">
                     <RefreshCw className="w-3.5 h-3.5" />
                   </div>
-                  <span>Reset Track</span>
+                  <span>{t.resetTrack}</span>
                 </button>
               </div>
               <div className="flex justify-between items-center px-1 mt-0.5 text-[10px] text-slate-500 font-mono">
-                <span>Auto-triggers decelerations.</span>
+                <span>{t.autoTriggers}</span>
                 {!config.autoPerturbation && (
                   <button 
                     onClick={triggerPerturbation} 
                     className="text-slate-400 hover:text-[#f72585] underline cursor-pointer transition"
                   >
-                    Trigger Single Brake
+                    {t.triggerSingle}
                   </button>
                 )}
               </div>
@@ -369,14 +356,14 @@ export default function App() {
             {/* Custom Interactive Sliders Detail fine tuners */}
             <div className="bg-[#121214] border border-[#222] rounded p-4 flex flex-col gap-4">
               <div className="flex justify-between items-center border-b border-[#222] pb-2">
-                <span className="text-[9px] font-mono tracking-[0.2em] text-slate-500 uppercase">Micro parameters</span>
+                <span className="text-[9px] font-mono tracking-[0.2em] text-slate-500 uppercase">{t.microParams}</span>
                 <span className="text-[9px] bg-white/5 text-slate-400 border border-white/5 px-2 py-0.5 rounded font-mono">IDM Core</span>
               </div>
 
               {/* Number of cars slider */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                  <span>VEHICLE_COUNT:</span>
+                  <span>{t.vehicleCount}</span>
                   <span className="text-[#4cc9f0] font-bold font-mono">{config.vehicleCount}</span>
                 </div>
                 <div className="relative flex items-center">
@@ -395,7 +382,7 @@ export default function App() {
               {/* Safe Time Headway Slider */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                  <span>TIME_HEADWAY (T):</span>
+                  <span>{t.timeHeadway}</span>
                   <span className="text-[#4cc9f0] font-bold font-mono">{config.safeTimeHeadway}s</span>
                 </div>
                 <div className="relative flex items-center">
@@ -409,13 +396,13 @@ export default function App() {
                     className="h-1 w-full bg-black/60 rounded appearance-none cursor-pointer accent-[#4cc9f0]"
                   />
                 </div>
-                <span className="text-[9px] text-slate-500 font-mono">Safe distance buffer coefficient. Under 1.1s is unstable.</span>
+                <span className="text-[9px] text-slate-500 font-mono">{t.headwayHint}</span>
               </div>
 
               {/* Stopping gap Slider */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                  <span>STANDSTILL_GAP (s0):</span>
+                  <span>{t.standstillGap}</span>
                   <span className="text-[#4cc9f0] font-bold font-mono">{config.minimumGap}m</span>
                 </div>
                 <div className="relative flex items-center">
@@ -434,7 +421,7 @@ export default function App() {
               {/* Target Speed Slider */}
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between text-[11px] font-mono text-[#cccccd]">
-                  <span>DESIRED_VELOCITY (v0):</span>
+                  <span>{t.desiredVelocity}</span>
                   <span className="text-[#4cc9f0] font-bold font-mono">{config.targetSpeed} m/s</span>
                 </div>
                 <div className="relative flex items-center">
@@ -463,7 +450,7 @@ export default function App() {
               <div className="flex flex-col gap-2">
                 <span className="text-[9px] uppercase tracking-[0.18em] text-slate-500 font-mono flex items-center gap-1.5">
                   <Eye className="w-3 h-3 text-[#4cc9f0]" />
-                  Camera perspective
+                  {t.cameraPerspective}
                 </span>
                 <div className="grid grid-cols-3 gap-1 bg-black/60 rounded p-1">
                   {(['isometric', 'chase', 'overhead'] as const).map((mode) => (
@@ -476,9 +463,9 @@ export default function App() {
                           : 'text-slate-500 hover:text-slate-300'
                       }`}
                     >
-                      {mode === 'isometric' && 'Overview'}
-                      {mode === 'chase' && 'Chase'}
-                      {mode === 'overhead' && 'Drone'}
+                      {mode === 'isometric' && t.overview}
+                      {mode === 'chase' && t.chase}
+                      {mode === 'overhead' && t.drone}
                     </button>
                   ))}
                 </div>
@@ -487,7 +474,7 @@ export default function App() {
               {/* Dynamic Chase helper overlay */}
               {cameraMode === 'chase' && (
                 <div className="border-t border-[#222] pt-2 text-[9.5px] font-mono text-slate-400">
-                  <p>🎥 Cinematic target lock active. Following the lead vehicle with fluid frame interpolation.</p>
+                  <p>{t.chaseHint}</p>
                 </div>
               )}
             </div>
@@ -496,12 +483,12 @@ export default function App() {
             <div className="absolute bottom-4 left-4 z-40 bg-[#121214]/90 border border-[#222] backdrop-blur rounded p-4.5 max-w-[calc(100%-32px)] sm:max-w-md text-[10.5px] text-slate-400 font-sans shadow-2xl leading-relaxed">
               <span className="text-[#4cc9f0] font-bold font-mono tracking-wider flex items-center gap-1.5 mb-2 text-xs uppercase">
                 <Info className="w-3.5 h-3.5 text-[#4cc9f0]" />
-                Observational Roadmap
+                {t.observationalRoadmap}
               </span>
               <ul className="space-y-1.5 list-disc pl-3 text-slate-400 text-[10.5px]">
-                <li><strong className="text-white">Rotate & Orbit</strong>: Drag primary mouse canvas click, scroll to zoom.</li>
-                <li><strong className="text-white">Spectral Status Codification</strong>: <span className="text-[#10b981]">Green</span> represents smooth flow cruise, <span className="text-yellow-400">Yellow/Orange</span> slowdown congestion, <span className="text-[#f72585]">Magenta/Red</span> stops.</li>
-                <li><strong className="text-white">Retrograde Wave Direction</strong>: Observe that traffic blockages cascade backwards counter to car direction.</li>
+                <li><strong className="text-white">{t.rotateTip}</strong>: {t.rotateTipDesc}</li>
+                <li><strong className="text-white">{t.spectralTip}</strong>: <span className="text-[#10b981]">{t.colorGreen}</span>{t.spectralTipDesc} <span className="text-yellow-400">Yellow/Orange</span>, <span className="text-[#f72585]">Magenta/Red</span>.</li>
+                <li><strong className="text-white">{t.retrograde}</strong>: {t.retrogradeDesc}</li>
               </ul>
             </div>
 
@@ -509,7 +496,7 @@ export default function App() {
             <div ref={containerRef} className="w-full flex-1 relative bg-[#0a0a0b]" style={{ background: 'radial-gradient(circle at 50% 50%, #1a1a1c 0%, #0a0a0b 100%)' }}>
               {/* Loader placeholder while Three finishes initializing */}
               <div className="absolute inset-0 flex items-center justify-center bg-slate-950/15 pointer-events-none z-10">
-                <span className="text-xs font-mono text-slate-500 animate-pulse">Initializing 3D Micro-Physics and Instanced Graphics mesh...</span>
+                <span className="text-xs font-mono text-slate-500 animate-pulse">{t.loading}</span>
               </div>
             </div>
 
@@ -522,26 +509,25 @@ export default function App() {
           <div className="text-center py-6 border-b border-[#222]">
             <h2 className="text-xl sm:text-2xl font-light tracking-widest text-white uppercase flex items-center justify-center gap-2">
               <Award className="w-5 h-5 text-[#4cc9f0]" />
-              The Intelligent Driver Model (IDM) & Phantom Shockwaves
+              {t.eduTitle}
             </h2>
             <p className="text-xs text-slate-500 uppercase tracking-wider mt-1.5 max-w-xl mx-auto">
-              How slight individual reactions aggregate into emergent macroscopic feedback waves.
+              {t.eduSubtitle}
             </p>
           </div>
 
           <section className="bg-[#121214] border border-[#222] rounded p-5 flex flex-col gap-3">
             <h3 className="text-sm font-bold text-[#4cc9f0] uppercase tracking-wider font-mono flex items-center gap-2">
-              <span>●</span> The Microscopic Accel Equation
+              <span>●</span> {t.equationTitle}
             </h3>
             <p className="text-xs sm:text-sm text-slate-400">
-              In macroscopic simulation, each vehicle makes autonomous local decisions. 
-              The most robust, realistic micro-equation for acceleration $a$ is the <strong className="text-slate-200">Intelligent Driver Model (IDM)</strong>:
+              {t.equationIntro}<strong className="text-slate-200">{t.equationIDM}</strong>{t.equationEnd}
             </p>
             <div className="p-4 bg-black/65 rounded flex justify-center text-center font-mono my-2 text-sm sm:text-base border border-[#222] text-[#4cc9f0]">
               {"$$a = a_{max} \\left[ 1 - \\left(\\frac{v}{v_0}\\right)^4 - \\left(\\frac{s^*(v, \\Delta v)}{s}\\right)^2 \\right]$$"}
             </div>
             <p className="text-xs sm:text-sm text-slate-400">
-              Where the desired safety gap distance $s^*$ is calculated dynamically based on current speeds:
+              {t.sStarDesc}
             </p>
             <div className="p-4 bg-black/65 rounded flex justify-center text-center font-mono my-2 text-sm sm:text-base border border-[#222] text-[#4cc9f0]">
               {"$$s^* = s_0 + v T + \\frac{v \\Delta v}{2\\sqrt{a_{max}b}}$$"}
@@ -550,48 +536,45 @@ export default function App() {
 
           <section className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="bg-[#121214] border border-[#222] rounded p-5 flex flex-col gap-2">
-              <h4 className="text-xs font-bold text-white uppercase font-mono tracking-wider border-b border-[#222] pb-1.5 mb-1 text-[#4cc9f0]">Variable Legend</h4>
+              <h4 className="text-xs font-bold text-white uppercase font-mono tracking-wider border-b border-[#222] pb-1.5 mb-1 text-[#4cc9f0]">{t.variableLegend}</h4>
               <ul className="text-[11px] flex flex-col gap-2.5 text-slate-400 font-mono">
-                <li><strong className="text-slate-200">v</strong>: Current velocity of the car (meters/second).</li>
-                <li><strong className="text-slate-200">v0</strong>: Intended target speed when the road is fully empty.</li>
-                <li><strong className="text-slate-200">s</strong>: Actual spatial gap length between target car bumpers.</li>
-                <li><strong className="text-slate-200">Δv</strong>: Approaching speed difference {"(v_current - v_front)"}.</li>
-                <li><strong className="text-slate-200">T</strong>: Safe Headway reaction gap (seconds).</li>
-                <li><strong className="text-slate-200">s0</strong>: Absolute standstill min gap distance when fully stopped.</li>
+                <li><strong className="text-slate-200">v</strong>: {t.varV}</li>
+                <li><strong className="text-slate-200">v0</strong>: {t.varV0}</li>
+                <li><strong className="text-slate-200">s</strong>: {t.varS}</li>
+                <li><strong className="text-slate-200">Δv</strong>: {t.varDv}</li>
+                <li><strong className="text-slate-200">T</strong>: {t.varT}</li>
+                <li><strong className="text-slate-200">s0</strong>: {t.varS0}</li>
               </ul>
             </div>
 
             <div className="bg-[#121214] border border-[#222] rounded p-5 flex flex-col gap-2">
-              <h4 className="text-xs font-bold text-white uppercase font-mono tracking-wider border-b border-[#222] pb-1.5 mb-1 text-[#4cc9f0]">Why do Jams form?</h4>
+              <h4 className="text-xs font-bold text-white uppercase font-mono tracking-wider border-b border-[#222] pb-1.5 mb-1 text-[#4cc9f0]">{t.whyJams}</h4>
               <p className="text-xs text-slate-400 leading-relaxed">
-                If the safe headway reaction time <strong className="text-[#4cc9f0]">T</strong> is small, drivers follow closely. 
-                When a lead car slows slightly, the follower must immediately decelerate heavily to avoid breaching $s^*$. 
-                Because of delay dynamics, the follower slows down <strong className="text-[#f72585]">more than the lead car did</strong>.
+                {t.whyJamsDesc1}<strong className="text-[#4cc9f0]">T</strong>{t.whyJamsDesc2}<strong className="text-[#f72585]">{t.whyJamsHighlight}</strong>{t.whyJamsDesc3}
               </p>
               <p className="text-xs text-slate-400 leading-relaxed mt-2.5">
-                This amplification cascades backwards through the chain of vehicles, creating a fully stopped wave
-                otherwise known as a <strong className="text-slate-250">"Phantom Traffic Jam"</strong> that remains alive for hours.
+                {t.whyJamsDesc4}<strong className="text-slate-200">{t.phantomJam}</strong>{t.whyJamsEnd}
               </p>
             </div>
           </section>
 
           <section className="bg-[#121214]/60 border border-[#222] rounded p-5 flex flex-col gap-3">
-            <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider font-mono">Stabilization (String Stability)</h3>
+            <h3 className="text-xs font-bold text-emerald-400 uppercase tracking-wider font-mono">{t.stabilization}</h3>
             <p className="text-xs sm:text-sm text-slate-400">
-              Through the simulation controls, look at what happens when selecting the <strong className="text-[#4cc9f0]">"Smart AV Preset"</strong>:
+              {t.stabilizationDesc}<strong className="text-[#4cc9f0]">{t.smartAV}</strong>:
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 my-2 text-[10.5px]">
               <div className="p-3 bg-black/50 rounded border border-[#222] text-slate-400 leading-relaxed">
-                <strong className="text-[#4cc9f0] block mb-1 uppercase tracking-wider font-mono">Spacious Headway</strong>
-                Increasing safe reaction T to 2.2s guarantees plenty of room is kept. Slight deceleration from ahead is absorbed gracefully without requiring panic brakes.
+                <strong className="text-[#4cc9f0] block mb-1 uppercase tracking-wider font-mono">{t.spaciousHeadway}</strong>
+                {t.spaciousHeadwayDesc}
               </div>
               <div className="p-3 bg-black/50 rounded border border-[#222] text-slate-400 leading-relaxed">
-                <strong className="text-[#4cc9f0] block mb-1 uppercase tracking-wider font-mono">Mild Comfort Braking</strong>
-                Gentle, balanced comfortably-metered decel profile stabilizes dynamic ripples before they expand.
+                <strong className="text-[#4cc9f0] block mb-1 uppercase tracking-wider font-mono">{t.mildBraking}</strong>
+                {t.mildBrakingDesc}
               </div>
               <div className="p-3 bg-black/50 rounded border border-[#222] text-slate-450 leading-relaxed">
-                <strong className="text-[#4cc9f0] block mb-1 uppercase tracking-wider font-mono">Wave Absorption</strong>
-                This mathematically shifts traffic flow to the unstable-damped regime, meaning initial speed gaps are smoothed and vanish entirely!
+                <strong className="text-[#4cc9f0] block mb-1 uppercase tracking-wider font-mono">{t.waveAbsorption}</strong>
+                {t.waveAbsorptionDesc}
               </div>
             </div>
             <div className="mt-2 text-center">
@@ -602,7 +585,7 @@ export default function App() {
                 }} 
                 className="bg-[#4cc9f0]/10 border border-[#4cc9f0]/50 hover:bg-[#4cc9f0]/20 text-[#4cc9f0] font-mono uppercase tracking-wider text-xs py-2 px-4 rounded transition cursor-pointer"
               >
-                🚀 Apply Smooth Flow Preset to test live
+                {t.applyPreset}
               </button>
             </div>
           </section>
@@ -612,8 +595,8 @@ export default function App() {
 
       {/* Humble Elegant footer */}
       <footer id="app-footer" className="mt-auto border-t border-[#1f1f21] bg-slate-950/40 text-center py-4 text-[11px] text-slate-500 font-mono">
-        <div>3D Phantom Traffic Jam micro-simulator using standard WebGL Three.js & Intelligent Driver Model dynamics.</div>
-        <div>All calculations are evaluated frame-synchronous along circular wrapping track.</div>
+        <div>{t.footerLine1}</div>
+        <div>{t.footerLine2}</div>
       </footer>
 
     </div>

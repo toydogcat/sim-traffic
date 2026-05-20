@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Pane } from 'tweakpane';
 import { Vehicle } from './Vehicle';
-import { SimConfig, SimStats } from './types';
+import type { SimConfig, SimStats } from './types';
 
 export class Simulation {
   private container: HTMLDivElement;
@@ -702,7 +702,6 @@ export class Simulation {
       // Chase car handler
       if (this.cameraMode === 'chase' && v.id === this.selectedChaseId) {
         // Position camera behind the chase car looking forward
-        const lookDir = new THREE.Vector3(1, 0, 0).applyQuaternion(tempRotation); // Facing forward along tangent
         const camOffset = new THREE.Vector3(-14, 6, 0).applyQuaternion(tempRotation); // 14 units behind, 6 high
         const targetCamPos = tempPosition.clone().add(camOffset);
         
