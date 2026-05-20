@@ -604,6 +604,14 @@ export default function App() {
       <footer id="app-footer" className="mt-auto border-t border-[#1f1f21] bg-slate-950/40 text-center py-4 text-[11px] text-slate-500 font-mono">
         <div>{t.footerLine1}</div>
         <div>{t.footerLine2}</div>
+        <div className="mt-2 flex justify-center gap-4 opacity-70">
+          <span id="busuanzi_container_site_uv" style={{ display: 'none' }}>
+            {t.visitorCount}: <span id="busuanzi_value_site_uv"></span>
+          </span>
+          <span id="busuanzi_container_site_pv" style={{ display: 'none' }}>
+            {t.pageViews}: <span id="busuanzi_value_site_pv"></span>
+          </span>
+        </div>
       </footer>
 
     </div>
