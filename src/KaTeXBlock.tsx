@@ -25,7 +25,7 @@ export function KaTeXBlock({ math, displayMode = true, className = '' }: Props) 
         throwOnError: false,
         strict: false,
       });
-    } catch (e) {
+    } catch {
       if (ref.current) ref.current.textContent = math;
     }
   }, [math, displayMode]);

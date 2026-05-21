@@ -86,6 +86,7 @@ export default function App() {
       sim.destroy();
       simRef.current = null;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // Update parameters on the Three.js instance when React state changes

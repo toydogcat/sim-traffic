@@ -19,6 +19,7 @@ export class Simulation {
   private camera!: THREE.PerspectiveCamera;
   private renderer!: THREE.WebGLRenderer;
   private controls!: OrbitControls;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   private pane?: any;
   private resizeObserver!: ResizeObserver;
 
@@ -172,10 +173,23 @@ export class Simulation {
   }
 
   private rebuildDirectionArrows(): void {
-    // Clear old arrows
-    while (this.directionIndicators.children.length > 0) {
-      this.scene.remove(this.directionIndicators.children[0]);
-      this.directionIndicators.remove(this.directionIndicators.children[0]);
+    // Clear old arrows and dispose their shared geometry & material
+    if (this.directionIndicators.children.length > 0) {
+      const firstChild = this.directionIndicators.children[0] as THREE.Mesh;
+      if (firstChild.geometry) firstChild.geometry.dispose();
+      if (firstChild.material) {
+        if (Array.isArray(firstChild.material)) {
+          firstChild.material.forEach(m => m.dispose());
+        } else {
+          firstChild.material.dispose();
+        }
+      }
+      
+      while (this.directionIndicators.children.length > 0) {
+        const child = this.directionIndicators.children[0];
+        this.scene.remove(child);
+        this.directionIndicators.remove(child);
+      }
     }
 
     const radius = this.config.trackRadius;
@@ -753,6 +767,11 @@ export class Simulation {
     }
     this.resizeObserver.disconnect();
     
+    // Dispose controls
+    if (this.controls) {
+      this.controls.dispose();
+    }
+    
     // Dispose core buffers
     if (this.roadMesh) {
       this.scene.remove(this.roadMesh);
@@ -761,6 +780,43 @@ export class Simulation {
         this.roadMesh.material.forEach(m => m.dispose());
       } else {
         this.roadMesh.material.dispose();
+      }
+    }
+
+    if (this.stripMesh) {
+      this.scene.remove(this.stripMesh);
+      this.stripMesh.geometry.dispose();
+      if (Array.isArray(this.stripMesh.material)) {
+        this.stripMesh.material.forEach(m => m.dispose());
+      } else {
+        this.stripMesh.material.dispose();
+      }
+    }
+
+    if (this.gridHelper) {
+      this.scene.remove(this.gridHelper);
+      this.gridHelper.geometry.dispose();
+      if (Array.isArray(this.gridHelper.material)) {
+        this.gridHelper.material.forEach(m => m.dispose());
+      } else {
+        this.gridHelper.material.dispose();
+      }
+    }
+
+    // Dispose arrow resources inside directionIndicators
+    if (this.directionIndicators.children.length > 0) {
+      const firstChild = this.directionIndicators.children[0] as THREE.Mesh;
+      if (firstChild.geometry) firstChild.geometry.dispose();
+      if (firstChild.material) {
+        if (Array.isArray(firstChild.material)) {
+          firstChild.material.forEach(m => m.dispose());
+        } else {
+          firstChild.material.dispose();
+        }
+      }
+      while (this.directionIndicators.children.length > 0) {
+        this.scene.remove(this.directionIndicators.children[0]);
+        this.directionIndicators.remove(this.directionIndicators.children[0]);
       }
     }
 
@@ -783,5 +839,6 @@ export class Simulation {
     }
 
     this.renderer.dispose();
+    this.container.innerHTML = '';
   }
 }
